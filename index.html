@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phạm Anh Quân</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Computer engineering student in Ho Chi Minh City, heading for design verification. Plant a bug in a neural-network accelerator and see which checks notice.">
+<link rel="canonical" href="https://pino.id.vn/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pino.id.vn/">
+<meta property="og:title" content="Phạm Anh Quân: I test chip designs, then I test the tests">
+<meta property="og:description" content="Plant a bug in a neural-network accelerator and see which checks notice. The real RTL runs in your browser.">
+<meta property="og:image" content="https://pino.id.vn/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A round map of 1,000 handwritten digits, drawn like a silicon wafer on yellow.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc61a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="chip-data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="room">
+  <header class="top wrap">
+    <a class="name" href="#main" lang="vi">Phạm Anh Quân</a>
+    <nav aria-label="Sections">
+      <a href="#accelerator">Accelerator</a>
+      <a href="#risc-v">RISC-V</a>
+      <a href="#work">Other work</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+  <section class="hero wrap">
+    <div class="say">
+      <h1><span>I test chip designs,</span> <span>then I test the tests.</span></h1>
+      <p>I’m Quân, a computer engineering student in Ho Chi Minh City, heading for design verification. This is the neural-network accelerator from my main project, checked on 1,000 handwritten digits.</p>
+    </div>
+
+    <figure class="wafer">
+      <canvas id="wafer" width="1320" height="1320" tabindex="0" role="application" aria-label="Map of 1,000 test images. Arrow keys move between images, Enter runs the selected one below." aria-describedby="picked"></canvas>
+      <figcaption>
+        <div class="loupe">
+          <canvas id="loupe" width="28" height="28" aria-hidden="true"></canvas>
+          <p><span id="picked" aria-live="polite">Pick any square to see what the chip made of it.</span>
+          <a id="open" href="#bench">Run it below</a></p>
+        </div>
+        <p class="note">One square is one MNIST test image. Red means the hardware and its C reference model disagree. Drawn as a wafer map; the chip is simulated, not fabricated. <button id="all" class="text" type="button">Run all 1,000 on this device</button> <span id="progress" role="status"></span></p>
+      </figcaption>
+    </figure>
+
+    <div class="plant">
+      <fieldset id="bugs">
+        <legend>Plant a bug and see which checks notice</legend>
+        <label><input type="radio" name="bug" id="bug-0" value="0" checked><span>No bug, as designed</span></label>
+        <label><input type="radio" name="bug" id="bug-1" value="1"><span>Drop the rounding step</span></label>
+        <label><input type="radio" name="bug" id="bug-2" value="2"><span>Pool with the smallest value</span></label>
+        <label><input type="radio" name="bug" id="bug-3" value="3"><span>Count one clock cycle too few</span></label>
+        <label><input type="radio" name="bug" id="bug-4" value="4"><span>Accept new settings mid-run</span></label>
+      </fieldset>
+      <div class="result">
+        <div class="scores">
+          <p><b id="right">981</b> of 1,000 digits read correctly</p>
+          <p id="failscore"><b id="fail">0</b> of 1,000 images fail the check</p>
+        </div>
+        <p id="lesson" aria-live="polite">Every byte the accelerator writes matches the reference model. The 19 misread digits, outlined on the map, are the network’s own mistakes: the model misreads the same ones.</p>
+        <button id="missing" type="button" hidden>Add the missing test</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="bench" class="bench">
+  <div class="wrap">
+    <div class="head">
+      <h2>Run one yourself</h2>
+      <p>This is the accelerator’s own SystemVerilog, compiled to WebAssembly and simulated one clock cycle at a time in this tab. After every layer, all 65,536 bytes of its memory are compared with the C reference model, the rule the project’s UVM scoreboard follows. <a href="https://github.com/quanpham071204/ic-dv-portfolio/tree/847ba97/SoC/rtl">See the source</a></p>
+    </div>
+
+    <div class="rig">
+      <div class="pad">
+        <canvas id="pad" width="560" height="560" aria-label="Drawing pad. Draw a digit from 0 to 9 with a finger, pen or mouse."></canvas>
+        <p id="padnote">Draw a digit here</p>
+        <div class="row">
+          <button id="clear" type="button">Clear</button>
+          <button id="next" type="button">Another test image</button>
+        </div>
+        <label class="pick" for="bug2">Design under test
+          <select id="bug2"></select>
+        </label>
+      </div>
+
+      <div class="flow">
+        <figure>
+          <figcaption>Input</figcaption>
+          <canvas id="m0" width="28" height="28" aria-hidden="true"></canvas>
+        </figure>
+        <figure>
+          <figcaption>Layer 1: 8 maps, <span id="c1">176,254 cycles</span></figcaption>
+          <canvas id="m1" width="111" height="13" aria-hidden="true"></canvas>
+        </figure>
+        <figure>
+          <figcaption>Layer 2: 16 maps, <span id="c2">291,200 cycles</span></figcaption>
+          <canvas id="m2" width="95" height="5" aria-hidden="true"></canvas>
+        </figure>
+        <figure>
+          <figcaption>Layer 3: 10 scores, <span id="c3">10,050 cycles</span></figcaption>
+          <ol id="scores"></ol>
+        </figure>
+        <div class="verdict" aria-live="polite">
+          <p id="reads">The chip reads 7.</p>
+          <dl>
+            <div><dt>Reference model</dt><dd id="v-model">also reads 7</dd></div>
+            <div><dt>Memory</dt><dd id="v-mem">1,762 bytes written, all correct</dd></div>
+            <div><dt>Cycle counter</dt><dd id="v-cyc">right after every layer</dd></div>
+            <div><dt>Simulated</dt><dd id="v-time">477,578 clock cycles</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="scope">
+      <div class="scopehead">
+        <h3>Every port, cycle by cycle</h3>
+        <div class="row">
+          <button id="j-start" type="button">Start of the run</button>
+          <button id="j-bad" type="button" hidden>First wrong byte</button>
+          <button id="j-end" type="button">End of the run</button>
+        </div>
+      </div>
+      <canvas id="wave" height="800" role="img" aria-label="Waveform of the accelerator’s ports during the run above"></canvas>
+      <div class="time">
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <label class="sr" for="cycle">Clock cycle shown</label>
+        <input id="cycle" type="range" min="0" max="1000" value="0">
+      </div>
+      <p class="note" id="wavenote">Drag the waveform or the bar to move through the run. Hatched stretches carry no meaning in that cycle.</p>
+    </div>
+    <noscript><p>The simulator needs JavaScript. Everything below reads without it.</p></noscript>
+  </div>
+</section>
+
+<section id="accelerator" class="page">
+  <div class="wrap">
+    <div class="head">
+      <h2>pico-nn-soc, the project behind it</h2>
+      <p>The accelerator sits in a small system-on-chip with a RISC-V processor, 96&nbsp;KB of memory, a UART and the firmware that drives it all. The project runs from a C reference model through RTL, verification and firmware to a chip layout. <a href="https://github.com/quanpham071204/ic-dv-portfolio">Code and reports</a></p>
+    </div>
+
+    <figure class="diagram">
+      <svg class="wide" viewBox="0 0 900 362" role="img" aria-label="Block diagram. The PicoRV32 processor connects to program RAM, to an arbiter in front of the tensor RAM, and to an APB bridge. The accelerator reads and writes the tensor RAM through the arbiter and is configured over APB. The bridge also serves the UART.">
+        <path d="M105 70v62M210 180h120M420 70v62M105 230v90h225M510 150h130M510 306h66v-96h64M510 336h130"/>
+        <g><rect x="1" y="1" width="208" height="69"/><text x="18" y="31">Program RAM</text><text class="s" x="18" y="53">32 KB</text></g>
+        <g><rect x="1" y="131" width="208" height="99"/><text x="18" y="176">PicoRV32</text><text class="s" x="18" y="198">RISC-V processor</text></g>
+        <g><rect x="331" y="1" width="178" height="69"/><text x="348" y="31">Tensor RAM</text><text class="s" x="348" y="53">64 KB</text></g>
+        <g><rect x="331" y="131" width="178" height="99"/><text x="348" y="176">Arbiter</text><text class="s" x="348" y="198">one owner at a time</text></g>
+        <g><rect x="331" y="291" width="178" height="60"/><text x="348" y="327">APB bridge</text></g>
+        <g class="hot"><rect x="641" y="61" width="258" height="190"/><text x="660" y="95">Accelerator</text><text class="s" x="660" y="119">Engine: multiply, add, round,</text><text class="s" x="660" y="138">saturate, ReLU, pool</text><path d="M641 176h258"/><text class="s" x="660" y="206">Registers: addresses, sizes,</text><text class="s" x="660" y="225">start, status, cycle count</text></g>
+        <g><rect x="641" y="301" width="258" height="60"/><text x="660" y="337">UART</text></g>
+        <text class="s" x="224" y="171">native bus</text><text class="s" x="528" y="141">memory port</text><text class="s" x="594" y="201">APB</text>
+      </svg>
+      <svg class="tall" viewBox="0 0 340 462" role="img" aria-label="Block diagram. The PicoRV32 processor connects to program RAM, to an arbiter in front of the tensor RAM, and to an APB bridge. The accelerator reads and writes the tensor RAM through the arbiter and is configured over APB. The bridge also serves the UART.">
+        <path d="M24 64v366h32M24 118h32M24 202h32M186 202h24M120 232v30M120 378v26M186 430h24"/>
+        <g><rect x="1" y="1" width="338" height="63"/><text x="16" y="28">PicoRV32</text><text class="s" x="16" y="49">RISC-V processor</text></g>
+        <g><rect x="57" y="92" width="282" height="52"/><text x="72" y="124">Program RAM, 32 KB</text></g>
+        <g><rect x="57" y="172" width="129" height="60"/><text x="72" y="208">Arbiter</text></g>
+        <g><rect x="210" y="172" width="129" height="60"/><text x="222" y="198">Tensor RAM</text><text class="s" x="222" y="218">64 KB</text></g>
+        <g class="hot"><rect x="57" y="262" width="282" height="116"/><text x="72" y="291">Accelerator</text><text class="s" x="72" y="315">Engine: multiply, add, round,</text><text class="s" x="72" y="333">saturate, ReLU, pool</text><text class="s" x="72" y="359">Registers: setup, start, status</text></g>
+        <g><rect x="57" y="404" width="129" height="57"/><text x="72" y="438">APB bridge</text></g>
+        <g><rect x="210" y="404" width="129" height="57"/><text x="222" y="438">UART</text></g>
+      </svg>
+    </figure>
+
+    <div class="proof">
+      <div>
+        <h3><i class="key hot"></i>The accelerator on its own</h3>
+        <ul>
+          <li><b>278</b><p>layers through a UVM testbench, none different from the C model. Functional coverage is 100%; in the engine, 99.3% of statements and 98.4% of branches ran. One random seed so far. <a href="https://github.com/quanpham071204/ic-dv-portfolio/blob/main/SoC/reports/m6/uvm-rerun/summary.txt">Test summary</a></p></li>
+          <li><b>3</b><p>formal proofs that hold for every input: registers, system safety and loop progress. That a run always finishes also rests on a written argument. <a href="https://github.com/quanpham071204/ic-dv-portfolio/blob/main/SoC/formal/README.md">Proofs and scope</a></p></li>
+          <li><b>33 of 33</b><p>planted bugs caught by the formal checks, and 8 of 8 by the UVM tests. <a href="https://github.com/quanpham071204/ic-dv-portfolio/blob/main/SoC/verification/m3-results.json">Bug list</a></p></li>
+        </ul>
+      </div>
+      <div>
+        <h3><i class="key"></i>The whole chip, running its firmware</h3>
+        <ul>
+          <li><b>1,000</b><p>of 1,000 images match the C model bit for bit, in five memory regions and in the digit the firmware prints. <a href="https://github.com/quanpham071204/ic-dv-portfolio/tree/main/SoC/reports/rerun-2026-11-14">Second run</a></p></li>
+          <li><b>39 of 41</b><p>simulated bugs caught in the bus, arbiter, UART and wiring. The other two change nothing this chip can observe. <a href="https://github.com/quanpham071204/ic-dv-portfolio/blob/main/SoC/tools/soc_mutations.py">Bug list</a></p></li>
+          <li><b>98.49%</b><p>of the 10,000 MNIST test digits read correctly by the network in 8-bit integers. What each test covers, and what is still open, is in the <a href="https://github.com/quanpham071204/ic-dv-portfolio/blob/main/SoC/docs/VERIFICATION-PLAN.md">verification plan</a>.</p></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div>
+        <h3>Clock cycles to read one digit, same processor</h3>
+        <ul class="bars">
+          <li><span>Reference C</span><i style="--w:100%"></i><b>16,070,463</b></li>
+          <li><span>C tuned by hand</span><i style="--w:36.25%"></i><b>5,825,509</b></li>
+          <li class="hot"><span>Accelerator</span><i style="--w:2.98%"></i><b>478,347</b></li>
+        </ul>
+        <p>That is 33.6 times faster than the reference C and 12.2 times faster than the tuned version, with the firmware’s register writes and polling counted. <a href="https://github.com/quanpham071204/ic-dv-portfolio/blob/main/SoC/README.md#results">How it was measured</a></p>
+      </div>
+      <div>
+        <h3>Accelerator layout, open sky130 process</h3>
+        <dl class="facts">
+          <div><dt>clock, met at nine corners</dt><dd>50 MHz</dd></div>
+          <div><dt>cell area</dt><dd>0.092 mm²</dd></div>
+          <div><dt>placed cells</dt><dd>16,619</dd></div>
+          <div><dt>estimated power, one image</dt><dd>3.7 mW</dd></div>
+        </dl>
+        <p>The worst corner keeps 0.28 ns of setup and 0.06 ns of hold margin. Design-rule and layout-versus-schematic checks are clean. <a href="https://github.com/quanpham071204/ic-dv-portfolio/tree/main/SoC/reports/m6/run-22">Layout reports</a></p>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Not met: the full chip with memory macros</h3>
+      <div>
+        <ul class="bars two">
+          <li><span>Slow signal edges</span><i style="--w:30.7%;--s:100%"></i><b>1,143 down to 351</b></li>
+          <li><span>Overloaded nets</span><i style="--w:24.8%;--s:49%"></i><b>560 down to 284</b></li>
+        </ul>
+        <p>Four rounds of fixes at 25 MHz cut both counts, but the target was zero, and the first count already leaves out one agreed exception. No later attempt could replace that result, so on 30 November 2026 I closed it as a negative one and the criterion stays “not met”. Nothing here has been made in silicon or run on an FPGA board. <a href="https://github.com/quanpham071204/ic-dv-portfolio/blob/main/SoC/README.md#m6-level-2-whole-soc-with-sram-macros-not-met">Full account</a></p>
+      </div>
+    </div>
+
+    <div class="block" id="ai">
+      <h3>Who did what</h3>
+      <div>
+        <p>Most of the RTL, test benches, firmware and scripts were written with AI models (Claude, GPT, Gemini) from a written specification. My part is the goal, the acceptance criteria, the review of each milestone and the call on what counts as done. <a href="https://github.com/quanpham071204/ic-dv-portfolio#my-contribution">In the repository</a></p>
+        <p>The RISC-V patches, their reports and this page were drafted with Claude in the same way. That is one more reason to check that the checks themselves can fail.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="risc-v" class="room">
+  <div class="wrap">
+    <div class="head">
+      <h2>Do the official <span class="nb">RISC-V</span> tests catch bugs?</h2>
+      <p>The RISC-V architectural tests check whether a processor follows the specification. I planted two bugs in the Spike simulator, both in how 16-bit floating-point numbers sit inside 64-bit registers, and gave the tests a chance to find them. <a href="https://github.com/quanpham071204/act4-fp-mutation-study/blob/main/docs/report.md">Read the study</a></p>
+    </div>
+    <div class="caught">
+      <figure>
+        <figcaption><b>0 of 2</b> caught by the existing tests</figcaption>
+        <ul><li>Reading a number without checking all of its padding<em>missed</em></li><li>Writing a number without filling all of its padding<em>missed</em></li></ul>
+      </figure>
+      <figure class="x">
+        <figcaption><b>2 of 2</b> caught after I added 12 tests</figcaption>
+        <ul><li>Reading a number without checking all of its padding<em>caught</em></li><li>Writing a number without filling all of its padding<em>caught</em></li></ul>
+      </figure>
+    </div>
+
+    <h3 class="sub">On CVA6, an open-source RISC-V core</h3>
+    <ul class="cols">
+      <li><h4>Thirty-two tests that never ran</h4><p>One wrong path kept all 32 virtual-memory smoke tests from linking, yet the script carried on and its summary listed only passes. I opened pull request #3672 to correct it; on the target I tried, all 32 now run and pass. <a href="https://github.com/openhwfoundation/cva6/pull/3672">Pull request</a></p></li>
+      <li><h4>A fix that fixed half</h4><p>I built someone else’s permission fix, ran 91 privileged-mode tests against it, and found it worked in supervisor mode but not in user mode. The trace points to a flag that is not held for the whole page-table walk. <a href="https://github.com/openhwfoundation/cva6/pull/3592#issuecomment-6439754666">My review</a></p></li>
+      <li><h4>200 floating-point tests</h4><p>All 200 single- and double-precision tests pass on the core’s RTL in Verilator. On an older floating-point unit, two of the 108 I ran fail, both on how narrow numbers are boxed. <a href="https://github.com/quanpham071204/act4-fp-mutation-study/tree/main/cva6/study4">Setup and logs</a></p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="work" class="page">
+  <div class="wrap">
+    <h2>Other work</h2>
+    <article class="lead">
+      <img src="img/smart-garden.jpg" width="1080" height="800" alt="The ESP32-S3 board on a lab bench, wired to a display, a temperature and humidity sensor and a spinning fan." loading="lazy">
+      <div>
+        <h3>Smart garden</h3>
+        <p>An ESP32-S3 reads soil moisture, light, temperature and humidity, and runs a pump and a fan. Cloud rules switch them and raise an alarm when it gets too hot, and the board downloads, checks and installs its own firmware updates. Individual course project, December 2026.</p>
+        <p class="links"><a href="https://github.com/quanpham071204/smart-garden-iot">Code</a> <a href="https://github.com/quanpham071204/smart-garden-iot/tree/main/docs">Report</a> <a href="https://drive.google.com/file/d/1Shpp7ZYR2h4hVqluoMVQnn9CAsqf6zgf/view">Seven-minute demo</a></p>
+      </div>
+    </article>
+    <div class="list">
+      <article>
+        <h3>Watching a restricted zone</h3>
+        <div>
+          <p>The video part of a four-person factory-monitoring project. YOLOv8 and ByteTrack follow people through a video stream and save a photo and a clip when someone stays inside a marked zone. On a CPU it kept up with a 10-frame-per-second sample video for the one-minute run I recorded; detection accuracy is not measured yet.</p>
+          <p class="links"><a href="https://github.com/quanpham071204/aiot-stream-cv">Code</a></p>
+        </div>
+      </article>
+      <article>
+        <h3>Card fraud on a live stream</h3>
+        <div>
+          <p>A two-person study of models that keep learning from 2.6 million simulated payments, where the truth arrives 28 hours late. Taking away one feature, the hour of day, cut the precision of a tuned XGBoost model’s daily alerts from 0.255 to 0.029, a sign that it leaned mostly on the clock.</p>
+          <p class="links"><a href="https://github.com/quanpham071204/fraud-stream">Code and results</a></p>
+        </div>
+      </article>
+      <article>
+        <h3>Internship at VNPT-IT</h3>
+        <div>
+          <p>A real-time face recognition and recording system in Python: YOLOv8 finds faces, ArcFace identifies them, and ByteTrack keeps each identity between frames. 2026.</p>
+        </div>
+      </article>
+      <article>
+        <h3>Cubic equations in hardware</h3>
+        <div>
+          <p>A SystemVerilog unit that solves cubic equations by Cardano’s method in single-precision floating point, run by an eight-state machine. A fixed-point version was rewritten in Verilog-2001 for synthesis in Cadence Genus. Coursework.</p>
+        </div>
+      </article>
+      <article>
+        <h3>Digital logic, circuit by circuit</h3>
+        <div>
+          <p>Twenty-three simulated circuits, from a gate tester to a detector for the sequence 1011. Each opens in the browser and has a short report in Vietnamese.</p>
+          <p class="links"><a href="https://github.com/quanpham071204/digital-system-velxio">Circuits</a></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="contact" class="room">
+  <div class="wrap">
+    <div>
+      <h2>Write to me</h2>
+      <p>I expect to graduate in 2027 and am looking for work or graduate study in design verification.</p>
+    </div>
+    <ul>
+      <li><a href="mailto:quan@pino.id.vn">quan@pino.id.vn</a> <button id="copy" class="text" type="button">Copy</button></li>
+      <li><a href="https://github.com/quanpham071204">github.com/quanpham071204</a></li>
+    </ul>
+    <p class="colophon">Tools behind the work above: SystemVerilog, UVM, SVA, SymbiYosys, Verilator, Vivado, Yosys, OpenLane, Spike, Sail, C, Python and FreeRTOS.</p>
+    <p class="colophon">The yellow comes from lithography rooms: the coating on a wafer reacts to blue light, so people there work under yellow lamps. Digits are the first 1,000 MNIST test images by Yann LeCun, Corinna Cortes and Christopher Burges, CC BY-SA 3.0.</p>
+  </div>
+</footer>
+</body>
+</html>
