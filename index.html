@@ -262,7 +262,7 @@
     <ul class="cols">
       <li><h4>A fix merged into the core</h4><p>Converting a floating-point number to an integer can raise an exception flag without writing a floating-point register. CVA6 did not mark that state as changed, so an operating system could skip saving it. On one 64-bit configuration, my fix turned two failing tests into passes with all 200 floating-point tests still passing; a last change from review had targeted checks only. Merged on 1 December 2026. <a href="https://github.com/openhwfoundation/cva6/pull/3678">Pull request #3678</a></p></li>
       <li><h4>A fix that fixed half</h4><p>After three small build corrections to someone else’s permission fix, I ran 91 privileged-mode tests against it and found it worked in supervisor mode but not in user mode. The trace points to a flag that is not held for the whole page-table walk. <a href="https://github.com/openhwfoundation/cva6/pull/3592#issuecomment-6439754666">My review</a></p></li>
-      <li><h4>200 floating-point tests</h4><p>All 200 single- and double-precision tests pass on the core’s RTL in Verilator. On an older floating-point unit, two of the 108 I ran fail, both on how narrow numbers are boxed. <a href="https://github.com/quanpham071204/act4-fp-mutation-study/tree/main/cva6/study4">Setup and logs</a></p></li>
+      <li><h4>200 floating-point tests</h4><p>On one 64-bit configuration of the core, simulated in Verilator, all 200 single- and double-precision tests pass. With the previous version of its floating-point unit, two of the 108 I ran fail, both on how narrow numbers are boxed. <a href="https://github.com/quanpham071204/act4-fp-mutation-study/tree/main/cva6/study4">Setup and logs</a></p></li>
     </ul>
   </div>
 </section>
