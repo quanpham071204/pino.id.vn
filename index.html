@@ -211,12 +211,12 @@
       <div>
         <h3>Accelerator layout, open sky130 process</h3>
         <dl class="facts">
-          <div><dt>clock, met at nine corners</dt><dd>47.6 MHz</dd></div>
-          <div><dt>cell area</dt><dd>0.092 mm²</dd></div>
-          <div><dt>placed cells</dt><dd>16,619</dd></div>
-          <div><dt>estimated power at 50 MHz, one image</dt><dd>3.7 mW</dd></div>
+          <div><dt>clock, met at nine corners</dt><dd>50 MHz</dd></div>
+          <div><dt>cell area</dt><dd>0.077 mm²</dd></div>
+          <div><dt>standard cells, without fill</dt><dd>14,975</dd></div>
+          <div><dt>estimated power at 50 MHz, one image</dt><dd>3.3 mW</dd></div>
         </dl>
-        <p>I aimed for 50&nbsp;MHz and first reported it as met. A later check showed that an integer division in the timing script had turned its 5% safety margin into zero. With the margin applied, the same layout misses 50&nbsp;MHz by 0.80&nbsp;ns; at 47.6&nbsp;MHz it passes with 0.20&nbsp;ns of setup and 0.05&nbsp;ns of hold to spare. The linked reports still show the earlier figures. Design-rule and layout-versus-schematic checks are clean. <a href="https://github.com/quanpham071204/ic-dv-portfolio/tree/main/SoC/reports/m6/run-22">Layout reports</a></p>
+        <p>Timing analysis of the finished layout, with a 5% safety margin, leaves 1.28&nbsp;ns of setup and 0.08&nbsp;ns of hold; the worst setup path assumes the outside world takes 20% of the cycle. An earlier layout was reported as meeting 50&nbsp;MHz, until a check showed that an integer division in the timing script had turned that margin into zero. With it applied, that layout missed by 0.80&nbsp;ns, so I had it redone. Design-rule and layout-versus-schematic checks are clean. <a href="https://github.com/quanpham071204/ic-dv-portfolio/tree/main/SoC/reports/m6/run-35">Layout reports</a></p>
       </div>
     </div>
 
@@ -260,8 +260,8 @@
 
     <h3 class="sub">On CVA6, an open-source RISC-V core</h3>
     <ul class="cols">
-      <li><h4>A fix merged into the core</h4><p>Some floating-point instructions raise an exception flag without writing a floating-point register. CVA6 did not mark that state as changed, so an operating system could skip saving it. My fix turned two failing tests into passes, kept all 200 floating-point tests passing, and was merged on 1 December 2026. <a href="https://github.com/openhwfoundation/cva6/pull/3678">Pull request #3678</a></p></li>
-      <li><h4>A fix that fixed half</h4><p>I built someone else’s permission fix, ran 91 privileged-mode tests against it, and found it worked in supervisor mode but not in user mode. The trace points to a flag that is not held for the whole page-table walk. <a href="https://github.com/openhwfoundation/cva6/pull/3592#issuecomment-6439754666">My review</a></p></li>
+      <li><h4>A fix merged into the core</h4><p>Converting a floating-point number to an integer can raise an exception flag without writing a floating-point register. CVA6 did not mark that state as changed, so an operating system could skip saving it. On one 64-bit configuration, my fix turned two failing tests into passes with all 200 floating-point tests still passing; a last change from review had targeted checks only. Merged on 1 December 2026. <a href="https://github.com/openhwfoundation/cva6/pull/3678">Pull request #3678</a></p></li>
+      <li><h4>A fix that fixed half</h4><p>After three small build corrections to someone else’s permission fix, I ran 91 privileged-mode tests against it and found it worked in supervisor mode but not in user mode. The trace points to a flag that is not held for the whole page-table walk. <a href="https://github.com/openhwfoundation/cva6/pull/3592#issuecomment-6439754666">My review</a></p></li>
       <li><h4>200 floating-point tests</h4><p>All 200 single- and double-precision tests pass on the core’s RTL in Verilator. On an older floating-point unit, two of the 108 I ran fail, both on how narrow numbers are boxed. <a href="https://github.com/quanpham071204/act4-fp-mutation-study/tree/main/cva6/study4">Setup and logs</a></p></li>
     </ul>
   </div>
